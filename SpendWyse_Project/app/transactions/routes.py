@@ -7,6 +7,7 @@ from sqlalchemy import and_
 from app.events.outbox import enqueue
 from app.events.schema import TRANSACTION_TAGGED
 from app.extensions import db
+from app.models.tag import Tag
 from app.models.transaction import Transaction, TransactionSource, TransactionType
 from app.tags.rule_engine import apply_rules
 from app.utils.dates import parse_date
@@ -162,8 +163,17 @@ def create_transaction():
         source=TransactionSource.manual,
     )
 
+    # A client-supplied tag_id must belong to this user. The FK only requires
+    # the tag to exist, so without this check a caller could tag a transaction
+    # with another user's tag id (the spend would then silently drop out of
+    # their own tag summaries, which only join the user's own tags).
     explicit_tag = data.get("tag_id")
-    txn.tag_id = explicit_tag if explicit_tag is not None else apply_rules(user_id, txn)
+    if explicit_tag is not None:
+        if not Tag.query.filter_by(id=explicit_tag, user_id=user_id).first():
+            return _error("tag not found", 404)
+        txn.tag_id = explicit_tag
+    else:
+        txn.tag_id = apply_rules(user_id, txn)
 
     db.session.add(txn)
     # Flush to assign txn.id so the event can reference it, then stage the event
