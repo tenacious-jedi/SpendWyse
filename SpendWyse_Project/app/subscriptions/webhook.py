@@ -95,8 +95,19 @@ def handle_subscription_updated(stripe_sub, config: dict) -> None:
         stripe_sub["current_period_end"], tz=timezone.utc
     )
 
-    if plan:
-        sub.user.subscription_tier = _tier_from_plan(plan)
+    # Tier must track whether the subscription actually grants access; access is
+    # enforced off subscription_tier alone. past_due is a grace period (Stripe is
+    # still retrying payment) so it keeps access, consistent with
+    # handle_payment_failed not downgrading. Every other non-active status
+    # (canceled, unpaid, paused, incomplete, incomplete_expired) revokes it;
+    # without this an .updated event for one of those would re-grant the paid tier.
+    # Keyed off the raw Stripe status because unpaid/paused collapse into past_due
+    # in the internal status map but must not grant access.
+    if stripe_status in ("active", "trialing", "past_due"):
+        if plan:
+            sub.user.subscription_tier = _tier_from_plan(plan)
+    else:
+        sub.user.subscription_tier = SubscriptionTier.free_readonly
 
     db.session.commit()
 
