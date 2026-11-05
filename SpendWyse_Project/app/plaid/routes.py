@@ -148,13 +148,24 @@ def list_accounts():
     items = PlaidItem.query.filter_by(user_id=_uid(), is_active=True).all()
 
     accounts = []
+    errors = []
     for item in items:
         try:
             resp = get_plaid_client().accounts_get(
                 AccountsGetRequest(access_token=item.access_token)
             )
         except plaid.ApiException as exc:
-            return _plaid_error(exc)
+            # One bank failing (e.g. ITEM_LOGIN_REQUIRED, which lingers until the
+            # ITEM webhook deactivates the item) must not blank out the accounts
+            # for every other linked bank. Record it and keep going, mirroring
+            # how /sync collects per-item errors instead of aborting the batch.
+            errors.append({
+                "plaid_item_id": item.id,
+                "institution_name": item.institution_name,
+                "error": "plaid api error",
+                "details": getattr(exc, "body", None),
+            })
+            continue
 
         for acct in resp.accounts:
             accounts.append({
@@ -167,7 +178,7 @@ def list_accounts():
                 "plaid_item_id": item.id,
             })
 
-    return jsonify({"accounts": accounts}), 200
+    return jsonify({"accounts": accounts, "errors": errors}), 200
 
 
 @plaid_bp.get("/items")
