@@ -108,6 +108,18 @@ def _run_sync(plaid_item: PlaidItem) -> dict:
             if existing:
                 _apply_plaid_fields(existing, plaid_txn)
                 modified += 1
+                # A transaction often first arrives as pending with sparse data
+                # (e.g. no merchant_name) and is re-sent as modified once it
+                # posts with fuller fields. Give a still-untagged row another
+                # pass at the rules so one that only now matches gets tagged.
+                # Guard on tag_id being empty so a manual tag, or one applied by
+                # a rule on a previous sync, is never overwritten.
+                if existing.tag_id is None:
+                    tag_id = apply_rules(plaid_item.user_id, existing)
+                    if tag_id:
+                        existing.tag_id = tag_id
+                        tagged += 1
+                        tagged_this_page.append(existing)
 
         for removed_txn in resp.removed:
             existing = Transaction.query.filter_by(
