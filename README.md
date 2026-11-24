@@ -1,11 +1,11 @@
 # SpendWyse
-A personal finance app to manage personal finances and budgeting with filters for checking category spending with category tags [eg. tuition, food, travel etc.] Built as a Flask REST API application, it pulls user's bank transactions via Plaid, auto-categorizes them, tracks spending against per category spend rules, raises alerts when spend caps are approached or breached. Billing and plan tiers are run through Stripe. The application has also has deterministic agents set up as below.
+A finance app to manage personal finances and budgeting with filters for checking category spending with category tags [eg. tuition, food, travel etc.] Built as a Python Flask REST API application, it pulls user's bank transactions through Plaid, auto-categorizes them, tracks spending against per category spend rules, and raises alerts when spend caps are approached or breached. Billing and plan tiers are run through Stripe. The application also has deterministic agents set up as below.
 
 Agents are set as:
 
-Subscription Optimizer Agent - Finds hidden user subscriptions which are compounding over time (for eg. annual renewals, free trials that converted, services billed under weird merchant names, duplicate streaming through bundles which need investigation). It essentially investigates, problems like where is a user leaking money on his/her subscriptions?
+Subscription Optimizer Agent - Finds hidden user subscriptions which are adding up over time (for eg. annual renewals, free trials that converted, services billed under weird merchant names, duplicate streaming through bundles which need investigation). It essentially investigates, problems like, where is a user leaking money on his/her subscriptions?
 
-Savings Spend Agent - Agent that investigates why the spend went up in a particular category tag that month. For eg. The spend on Uber Eats in the "Food" category tag went up by say $1000 dollars for last month. this agent investigates and prescribes a solution like say, At your historical dining frequency, dropping 4 of these Uber eats spends would bring you back to your baseline of $300/month.
+Savings Spend Agent - Agent that investigates why the spending went up in a particular category tag that month. For eg. The spend on Uber Eats in the "Food" category tag went up by say $1000 dollars for last month. this agent investigates and prescribes a solution like say, At your historical dining frequency, dropping 4 of these Uber eats spends would bring you back to your baseline of $200/month.
 
 ## Status
 
