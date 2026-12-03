@@ -7,6 +7,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { SignupPage } from '@/pages/SignupPage'
+import { TransactionsPage } from '@/pages/TransactionsPage'
 
 // Redirects already-authenticated users away from the auth pages.
 function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
@@ -40,7 +41,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
-          <Route path="transactions" element={<PlaceholderPage title="Transactions" />} />
+          <Route path="transactions" element={<TransactionsPage />} />
           <Route path="tags" element={<PlaceholderPage title="Tags" />} />
           <Route path="reports" element={<PlaceholderPage title="Reports" />} />
           <Route path="alerts" element={<PlaceholderPage title="Alerts" />} />
