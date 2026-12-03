@@ -10,6 +10,7 @@ Savings Spend Agent - Agent that investigates why the spending went up in a part
 ## Status
 
 Backend API is feature-complete: auth (incl. password reset), Plaid bank linking and transaction sync, user-defined tags and auto-tagging rules, spend caps with warn/alert thresholds, alert delivery via a Kafka event bus, Stripe-billed subscriptions and reports and frontend in Typescript.  
+Also added an MCP server tools so that there is capability for LLM agents and developers to connect to the same platform.
 
 ## Running locally
 
