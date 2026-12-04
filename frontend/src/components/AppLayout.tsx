@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/useAuth'
 // placeholders for now, to be filled in as features land.
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', end: true },
+  { to: '/banks', label: 'Banks', end: false },
   { to: '/transactions', label: 'Transactions', end: false },
   { to: '/tags', label: 'Tags', end: false },
   { to: '/reports', label: 'Reports', end: false },

@@ -203,3 +203,80 @@ export interface TrendPoint {
   period: string
   total: string
 }
+
+// --- Plaid ---
+
+// A linked bank connection. Mirrors PlaidItem.to_dict().
+export interface PlaidItem {
+  id: number
+  institution_id: string | null
+  institution_name: string | null
+  // ISO timestamp, or null if never synced.
+  last_synced_at: string | null
+  is_active: boolean
+  created_at: string
+}
+
+// A single account within a linked bank, from GET /plaid/accounts.
+export interface PlaidAccount {
+  account_id: string
+  name: string
+  mask: string | null
+  type: string
+  subtype: string | null
+  institution_name: string | null
+  plaid_item_id: number
+}
+
+// Returned by POST /plaid/link/token.
+export interface PlaidLinkTokenResponse {
+  link_token: string
+  expiration: string
+}
+
+// Body for POST /plaid/link/exchange. The institution fields are optional
+// metadata Plaid Link hands back on success.
+export interface PlaidExchangeRequest {
+  public_token: string
+  institution_id?: string
+  institution_name?: string
+}
+
+// Returned by GET /plaid/items.
+export interface PlaidItemsResponse {
+  items: PlaidItem[]
+}
+
+// Per-item error entry returned alongside accounts (e.g. a bank needing
+// re-authentication) so one failing bank doesn't blank out the rest.
+export interface PlaidAccountError {
+  plaid_item_id: number
+  institution_name: string | null
+  error: string
+  details: unknown
+}
+
+// Returned by GET /plaid/accounts.
+export interface PlaidAccountsResponse {
+  accounts: PlaidAccount[]
+  errors: PlaidAccountError[]
+}
+
+// Per-item summary of a sync run, from POST /plaid/sync and
+// POST /plaid/items/:id/sync. Fields vary: a completed sync carries counts,
+// a skipped one carries `skipped`, a failed one carries `error`.
+export interface PlaidSyncResult {
+  plaid_item_id: number
+  added?: number
+  modified?: number
+  removed?: number
+  auto_tagged?: number
+  skipped?: string
+  error?: string
+  details?: unknown
+}
+
+export interface PlaidSyncResponse {
+  synced: PlaidSyncResult[]
+  message?: string
+}
