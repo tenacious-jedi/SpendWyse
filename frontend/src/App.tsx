@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import { AppLayout } from '@/components/AppLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { BanksPage } from '@/pages/BanksPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -41,6 +42,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="banks" element={<BanksPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="tags" element={<PlaceholderPage title="Tags" />} />
           <Route path="reports" element={<PlaceholderPage title="Reports" />} />
